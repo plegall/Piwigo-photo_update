@@ -43,4 +43,28 @@ function photo_update_add_tab($sheets, $id)
   
   return $sheets;
 }
+
+// +-----------------------------------------------------------------------+
+// | Functions                                                             |
+// +-----------------------------------------------------------------------+
+
+/**
+ * A representative picture is displayed directly by the web browser: only
+ * picture extensions are accepted and the content must be a real picture.
+ *
+ * @param string $source_filepath
+ * @param string $original_filename
+ * @return bool
+ */
+function photo_update_is_valid_representative($source_filepath, $original_filename)
+{
+  global $conf;
+
+  if (!in_array(strtolower(get_extension($original_filename)), $conf['picture_ext']))
+  {
+    return false;
+  }
+
+  return false !== @getimagesize($source_filepath);
+}
 ?>

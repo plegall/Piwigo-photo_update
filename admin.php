@@ -53,8 +53,16 @@ $admin_photo_base_url = get_root_url().'admin.php?page=photo-'.$_GET['image_id']
 
 if (isset($_FILES['photo_update']))
 {
+  check_pwg_token();
+
   include_once(PHPWG_ROOT_PATH.'admin/include/functions_upload.inc.php');
-  
+
+  $file_to_update = 'main';
+  if (isset($_POST['file_to_update']) and in_array($_POST['file_to_update'], array('main', 'representative')))
+  {
+    $file_to_update = $_POST['file_to_update'];
+  }
+
   if ($_FILES['photo_update']['error'] !== UPLOAD_ERR_OK)
   {
     $error_message = file_upload_error_message($_FILES['photo_update']['error']);
@@ -64,14 +72,18 @@ if (isset($_FILES['photo_update']))
       $error_message
       );
   }
+  elseif (
+    'representative' == $file_to_update
+    and !photo_update_is_valid_representative($_FILES['photo_update']['tmp_name'], $_FILES['photo_update']['name'])
+    )
+  {
+    array_push(
+      $page['errors'],
+      sprintf(l10n('Allowed file types: %s.'), implode(', ', $conf['picture_ext']))
+      );
+  }
   else
   {
-    $file_to_update = 'main';
-    if (isset($_POST['file_to_update']) and in_array($_POST['file_to_update'], array('main', 'representative')))
-    {
-      $file_to_update = $_POST['file_to_update'];
-    }
-
     $image_id = $_GET['image_id'];
 
     $row = get_image_infos($image_id, true);
@@ -117,7 +129,7 @@ if (isset($_FILES['photo_update']))
 
       $old_representative_file_path = $representative_file_path.$row['representative_ext'];
 
-      $representative_ext = get_extension($_FILES['photo_update']['name']);
+      $representative_ext = strtolower(get_extension($_FILES['photo_update']['name']));
 
       // in case we replace a *.jpg by *.png we have to safely remove the
       // *.jpg becase move_uploaded_file won't remove it
@@ -205,6 +217,7 @@ $template->assign(
     'TITLE' => render_element_name($row),
     'ADMIN_PAGE_TITLE' => l10n('Edit photo #%s', $_GET['image_id']),
     'random_avoid_cache_key' => generate_key(10),
+    'PWG_TOKEN' => get_pwg_token(),
     )
   );
 

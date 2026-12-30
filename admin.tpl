@@ -7,6 +7,7 @@
       </td>
       <td style="vertical-align:top">
         <form id="photo_update" method="post" action="" enctype="multipart/form-data">
+          <input type="hidden" name="pwg_token" value="{$PWG_TOKEN}">
 {if isset($show_file_to_update)}
           <p style="text-align:left; margin-top:0;">
             <strong>{'File to update'|@translate}</strong><br>
