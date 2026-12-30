@@ -63,6 +63,10 @@ if (isset($_FILES['photo_update']))
     $file_to_update = $_POST['file_to_update'];
   }
 
+  $image_id = $_GET['image_id'];
+
+  $row = get_image_infos($image_id, true);
+
   if ($_FILES['photo_update']['error'] !== UPLOAD_ERR_OK)
   {
     $error_message = file_upload_error_message($_FILES['photo_update']['error']);
@@ -82,12 +86,18 @@ if (isset($_FILES['photo_update']))
       sprintf(l10n('Allowed file types: %s.'), implode(', ', $conf['picture_ext']))
       );
   }
+  elseif (
+    'main' == $file_to_update
+    and !in_array(strtolower(get_extension($_FILES['photo_update']['name'])), photo_update_get_main_extensions($row['path']))
+    )
+  {
+    array_push(
+      $page['errors'],
+      sprintf(l10n('Allowed file types: %s.'), implode(', ', photo_update_get_main_extensions($row['path'])))
+      );
+  }
   else
   {
-    $image_id = $_GET['image_id'];
-
-    $row = get_image_infos($image_id, true);
-
     $activity_details = array('action' => 'photo_update', 'file_to_update' => $file_to_update);
 
     if ('main' == $file_to_update)

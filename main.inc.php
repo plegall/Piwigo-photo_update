@@ -67,4 +67,26 @@ function photo_update_is_valid_representative($source_filepath, $original_filena
 
   return false !== @getimagesize($source_filepath);
 }
+
+/**
+ * Piwigo does not change the path of a photo when its main file is updated: the
+ * new file must have the same extension, or an equivalent one.
+ *
+ * @param string $path
+ * @return string[]
+ */
+function photo_update_get_main_extensions($path)
+{
+  $extension = strtolower(get_extension($path));
+
+  foreach (array(array('jpg', 'jpeg'), array('tif', 'tiff')) as $equivalents)
+  {
+    if (in_array($extension, $equivalents))
+    {
+      return $equivalents;
+    }
+  }
+
+  return array($extension);
+}
 ?>
